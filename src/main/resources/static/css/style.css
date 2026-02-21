@@ -1,0 +1,15 @@
+body {
+    background: #f6f7fb;
+}
+
+.card {
+    border-radius: 18px;
+}
+
+.navbar-brand {
+    letter-spacing: 0.5px;
+}
+
+.table thead th {
+    font-weight: 600;
+}

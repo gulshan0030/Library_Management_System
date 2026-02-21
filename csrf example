@@ -1,0 +1,135 @@
+Perfect — this is a great learning step 👍
+I’ll show you exactly how to see the CSRF token in the UI, where it comes from, and how to verify it is working, without breaking anything.
+
+Showing CSRF Token in UI (Learning Purpose)
+1️⃣ Where CSRF token comes from (internally)
+
+When Spring Security is enabled, it automatically adds this object to the model:
+
+_csrf
+
+
+Which contains:
+
+_csrf.token → actual token value
+
+_csrf.parameterName → usually _csrf
+
+_csrf.headerName → usually X-CSRF-TOKEN
+
+You normally don’t see it, but it is there.
+
+2️⃣ Display CSRF token on any Thymeleaf page (READ-ONLY)
+
+Add this anywhere in a page (for learning only).
+
+Example: home.html
+<div class="alert alert-info mt-4">
+    <strong>CSRF Token:</strong>
+    <span th:text="${_csrf.token}"></span>
+</div>
+
+<div class="alert alert-secondary">
+    <strong>CSRF Parameter Name:</strong>
+    <span th:text="${_csrf.parameterName}"></span>
+</div>
+
+<div class="alert alert-secondary">
+    <strong>CSRF Header Name:</strong>
+    <span th:text="${_csrf.headerName}"></span>
+</div>
+
+
+Reload the page → you will see a long random string.
+That confirms CSRF is enabled and active.
+
+3️⃣ Explicitly add CSRF token inside a form (Manual way)
+
+Even though Thymeleaf does this automatically, you can add it manually to understand.
+
+Example: add-book.html
+
+Inside <form>:
+
+<input type="hidden"
+       th:name="${_csrf.parameterName}"
+       th:value="${_csrf.token}" />
+
+
+This is exactly what Spring does internally.
+
+4️⃣ Verify CSRF is actually protecting you
+Step 1: Open browser DevTools
+
+Go to Network tab
+
+Submit “Add Book” form
+
+Step 2: Inspect the request
+
+You will see:
+
+_csrf=adkjasd123kajsd...
+
+
+That proves:
+
+Token is sent
+
+Server validates it
+
+Request is allowed
+
+5️⃣ What happens if CSRF token is missing (important)
+
+If you remove CSRF token and submit a POST request:
+
+You’ll get:
+
+403 Forbidden
+
+
+That is CSRF protection working correctly.
+
+6️⃣ Why REST APIs don’t show CSRF
+
+For /api/** we explicitly disabled CSRF:
+
+.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+
+
+So:
+
+No _csrf in REST responses
+
+Postman works without token
+
+UI remains protected
+
+7️⃣ Interview-ready explanation (memorize this)
+
+Spring Security automatically exposes CSRF tokens to Thymeleaf templates. When using th:action, the token is transparently added to forms. Developers usually don’t add it manually unless using plain HTML or JavaScript-based requests.
+
+8️⃣ VERY IMPORTANT WARNING (Do NOT do this in production)
+
+❌ Do not display CSRF tokens in UI
+❌ Do not log CSRF tokens
+
+We are doing this only for learning.
+
+Summary (one glance)
+Action	Result
+${_csrf.token}	Shows token
+Hidden input	Manual CSRF
+Missing token	403 error
+/api/**	CSRF disabled
+
+If you want next, I can:
+
+Show CSRF with AJAX / fetch
+
+Add custom 403 Access Denied page
+
+Explain why CSRF is not needed for JWT
+
+Just tell me 👍
